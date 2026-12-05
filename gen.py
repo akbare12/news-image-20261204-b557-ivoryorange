@@ -259,9 +259,9 @@ PINS = {1:(.93,.62), 2:(.645,.35), 3:(.17,.3), 4:(.59,.17), 5:(.555,.25), 6:(.57
 
 def draw_map(d, box):
     x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
-    d.rounded_rectangle(box, 8, fill=(34, 52, 70), outline=ORANGE_L, width=2)
+    d.rounded_rectangle(box, 8, fill=(92, 140, 152), outline=ORANGE_L, width=2)
     for poly in LAND:
-        d.polygon([(x0 + w * px, y0 + h * py) for px, py in poly], fill=SAND, outline=(190, 164, 116))
+        d.polygon([(x0 + w * px, y0 + h * py) for px, py in poly], fill=(244, 226, 178), outline=(150, 116, 72))
     for n, (px, py) in PINS.items():
         num_dot(d, x0 + w * px, y0 + h * py, n, r=9, bg=ORANGE if n > 3 else RED)
 
@@ -360,44 +360,49 @@ def render(path="entry.png"):
                    "CLAIM = reported claim, not independently verified. Numbers keep their exact meaning.",
                    F(CONDB, 14.5), (255, 214, 170), 242, 18, 4)
     d.text((22, 916), "Scenes 1–13 · Also 14–29", font=F(SANSB, 13), fill=WHITE)
+    d.rectangle([292, 90, W, 962], fill=(248, 230, 196))
     # Right grid: 3 big heroes
     for i, (n, kind, tag, head, deck) in enumerate(HEROES):
         x = 300 + i * 242; y0, y1 = 98, 360
-        d.rounded_rectangle([x, y0, x + 234, y1], 8, fill=PAPER, outline=LGREY, width=2)
+        d.rounded_rectangle([x, y0, x + 234, y1], 8, fill=(30, 24, 28), outline=ORANGE, width=3)
         scene(d, kind, [x + 5, y0 + 5, x + 229, y0 + 126])
         num_dot(d, x + 24, y0 + 24, n, r=13, bg=RED)
         if n == 2:
             badge(d, x + 142, y0 + 10, "CLAIM", bg=RED, size=14)
-        d.text((x + 10, y0 + 132), tag, font=F(SANSB, 11.5), fill=ORANGE)
-        hy = text_block(d, (x + 10, y0 + 148), head, F(SANSB, 20.5), INK, 214, 23, 3)
-        text_block(d, (x + 10, max(hy + 2, y0 + 196)), deck, F(COND, 13.5), (52, 46, 42), 214, 16.5, 4)
+        d.text((x + 10, y0 + 132), tag, font=F(SANSB, 11.5), fill=GOLD)
+        hy = text_block(d, (x + 10, y0 + 148), head, F(SANSB, 20.5), WHITE, 214, 23, 3)
+        text_block(d, (x + 10, max(hy + 2, y0 + 196)), deck, F(COND, 13.5), (240, 232, 220), 214, 16.5, 4)
     # 10 scene cards, 2 columns x 5 rows
     for i, (n, kind, tag, head, deck) in enumerate(CARDS):
         col, row = i % 2, i // 2
         x = 300 + col * 366; y0 = 368 + row * 82
-        d.rounded_rectangle([x, y0, x + 358, y0 + 78], 7, fill=PAPER, outline=LGREY, width=2)
-        scene(d, kind, [x + 5, y0 + 5, x + 103, y0 + 73])
+        dark = (col == 0)
+        d.rounded_rectangle([x, y0, x + 358, y0 + 80], 7,
+                            fill=(38, 30, 36) if dark else PAPER, outline=LGREY, width=2)
+        scene(d, kind, [x + 5, y0 + 5, x + 103, y0 + 75])
         num_dot(d, x + 20, y0 + 20, n, r=11)
         tx = x + 112
-        d.text((tx, y0 + 4), tag, font=F(SANSB, 10.5), fill=ORANGE)
-        hy = text_block(d, (tx, y0 + 17), head, F(SANSB, 16), INK, 238, 18, 2)
-        text_block(d, (tx, hy + 1), deck, F(COND, 12), (62, 56, 50), 238, 14, 2)
+        d.text((tx, y0 + 4), tag, font=F(SANSB, 10.5), fill=GOLD if dark else ORANGE)
+        hy = text_block(d, (tx, y0 + 17), head, F(SANSB, 16), WHITE if dark else INK, 238, 18, 2)
+        text_block(d, (tx, hy + 1), deck, F(COND, 12),
+                   (238, 230, 218) if dark else (62, 56, 50), 238, 14, 2)
     # ALSO strip: 16 one-liners, 2 columns
     ay = 782
-    d.rectangle([300, ay, 1016, ay + 26], fill=BLACK)
-    d.text((310, ay + 4), "ALSO FRIDAY — 16 MORE STORIES (14–29)", font=F(SANSB, 15), fill=GOLD)
+    d.rounded_rectangle([296, ay - 4, 1020, 958], 8, fill=(24, 18, 20))
+    d.rectangle([300, ay, 1016, ay + 26], fill=ORANGE)
+    d.text((310, ay + 4), "ALSO FRIDAY — 16 MORE STORIES (14–29)", font=F(SANSB, 15), fill=BLACK)
     for i, item in enumerate(ALSO):
         col, row = i % 2, i // 2
         x = 300 + col * 366; y = ay + 32 + row * 18.5
-        num_dot(d, x + 10, y + 7, 14 + i, r=8.5, bg=WINE)
+        num_dot(d, x + 10, y + 7, 14 + i, r=8.5, bg=ORANGE)
         f = fit_font(d, item, COND, 12.5, 330)
-        d.text((x + 24, y), item, font=f, fill=INK)
+        d.text((x + 24, y), item, font=f, fill=WHITE)
     # Bottom ticker
-    d.rectangle([0, 962, W, H], fill=BLACK)
-    d.rectangle([0, 962, 118, H], fill=ORANGE)
-    d.text((59, 978), "TICKER", font=F(SANSB, 19), fill=BLACK, anchor="ma")
+    d.rectangle([0, 962, W, H], fill=ORANGE)
+    d.rectangle([0, 962, 118, H], fill=BLACK)
+    d.text((59, 978), "TICKER", font=F(SANSB, 19), fill=GOLD, anchor="ma")
     ticker = "BTC ~$51,100 Fri  •  BRENT ~$93  •  GOLD ~$3,735/OZ  •  U.S. PAYROLLS −6,000  •  RBI 6.00%  •  OECD 2026: 3.2%"
-    d.text((130, 980), ticker, font=fit_font(d, ticker, SANSB, 17, 880), fill=WHITE)
+    d.text((130, 980), ticker, font=fit_font(d, ticker, SANSB, 17, 880), fill=BLACK)
     img.save(path, optimize=True)
     return path
 
